@@ -5,8 +5,15 @@ from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import AwareDatetime, BaseModel, Field
 
-from app.config.constants import PLACE_LABEL_ID_MAX_LENGTH, PLACE_LABEL_MAX_RADIUS_M, PLACE_LABEL_MIN_RADIUS_M
+from app.config.constants import (
+    PLACE_LABEL_ID_MAX_LENGTH, PLACE_LABEL_MAX_RADIUS_M, PLACE_LABEL_MIN_RADIUS_M, DayType, PointKind, RoutineStatus,
+)
 from app.config.io_types import PLACE_LABEL_CATEGORIES
+from app.routine.detect import RoutineItem, RoutineResult
+
+# "HH" and "HH:MM" HK local, as returned by GET /routine and GET /outlook.
+HOUR_FORMAT = "%H"
+CLOCK_FORMAT = "%H:%M"
 
 
 class IngestRequest(BaseModel):
@@ -78,3 +85,81 @@ class DayDeleted(BaseModel):
     pid: str
     date: date  # HK local
     rows_deleted: int  # 0 if the day had no data
+
+
+class RoutinePoint(BaseModel):
+    lng: float
+    lat: float
+    io: str
+    kind: PointKind
+    minutes: float          # stay: usual minutes in the hour; trip: this point's minutes on the latest trip
+    share: float            # share of the item's time (1 for a stay)
+    road_name: Optional[str] = None
+
+
+class RoutineItemOut(BaseModel):
+    id: str
+    day_type: DayType
+    kind: PointKind                  # "stay" (a place in one HK clock hour) or "route" (a whole trip)
+    io: str                          # stay: its usual io; trip: the io holding most of its time
+    hour_start: str                  # "HH": the stay's hour, or the hour of the trip's usual departure
+    departure: Optional[str] = None  # trips: usual departure "HH:MM"
+    arrival: Optional[str] = None    # trips: usual departure + usual duration
+    points: List[RoutinePoint]       # stay: its median point; trip: the points of its latest occurrence
+    road_names: List[str]
+    occurrences: int
+    needed_occurrences: int
+    observed_days: int
+    frequency: float
+    usual_minutes: float             # median minutes (stay: in that hour; trip: door to door)
+
+    @classmethod
+    def of(cls, item: RoutineItem) -> "RoutineItemOut":
+        return cls(
+            id=item.id, day_type=item.day_type, kind=item.kind, io=item.io,
+            hour_start=f"{item.hour_start:02d}",
+            departure=item.departure.strftime(CLOCK_FORMAT) if item.departure else None,
+            arrival=item.arrival.strftime(CLOCK_FORMAT) if item.arrival else None,
+            points=[RoutinePoint(**vars(p)) for p in item.points],
+            road_names=list(item.road_names), occurrences=item.occurrences,
+            needed_occurrences=item.needed_occurrences, observed_days=item.observed_days,
+            frequency=item.frequency, usual_minutes=item.usual_minutes,
+        )
+
+
+class RoutineProgress(BaseModel):
+    observed_days: int  # days of this type with any row in the lookback
+    days_needed: int
+
+
+class RoutineExcluded(BaseModel):
+    rows_without_kind: int  # older rows stored before `kind` existed
+    gap_rows: int           # rows of route points holding over max_point_minutes (GPS gaps)
+    trips_too_long: int     # trips over max_trip_minutes
+
+
+class RoutineOut(BaseModel):
+    pid: str
+    as_of: date
+    day_type: DayType
+    status: RoutineStatus
+    lookback_first: date
+    lookback_last: date
+    progress: RoutineProgress
+    items: List[RoutineItemOut]
+    candidates: List[RoutineItemOut]  # failed only on occurrences or frequency; never used by the outlook
+    excluded: RoutineExcluded
+
+    @classmethod
+    def of(cls, pid: str, r: RoutineResult) -> "RoutineOut":
+        return cls(
+            pid=pid, as_of=r.as_of, day_type=r.day_type, status=r.status,
+            lookback_first=r.lookback_first, lookback_last=r.lookback_last,
+            progress=RoutineProgress(observed_days=r.observed_days, days_needed=r.days_needed),
+            items=[RoutineItemOut.of(i) for i in r.items],
+            candidates=[RoutineItemOut.of(i) for i in r.candidates],
+            excluded=RoutineExcluded(
+                rows_without_kind=r.rows_skipped_no_kind, gap_rows=r.gap_rows_excluded,
+                trips_too_long=r.trips_too_long,
+            ),
+        )

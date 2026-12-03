@@ -89,3 +89,20 @@ def get_hourly(pid: str) -> List[Dict[str, Any]]:
             (pid,),
         )
         return [dict(r) for r in cur.fetchall()]
+
+
+def get_hourly_between(pid: str, from_start_time_hk: str, to_start_time_hk: str) -> List[Dict[str, Any]]:
+    """The pid's rows with start_time_hk in [from, to) (HK_TIME_FORMAT
+    strings), in start_time_hk order, with the same columns as get_hourly."""
+    with get_conn() as conn:
+        cur = conn.execute(
+            """
+            SELECT hour_start_hk, start_time_hk, io, io_source, reason, kind, delta_t_hours, exposure_value,
+                   lng, lat, heading_deg, compass, road_name, in_hk
+            FROM hourly_exposure
+            WHERE pid = ? AND start_time_hk >= ? AND start_time_hk < ?
+            ORDER BY start_time_hk
+            """,
+            (pid, from_start_time_hk, to_start_time_hk),
+        )
+        return [dict(r) for r in cur.fetchall()]

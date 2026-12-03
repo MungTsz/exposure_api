@@ -144,6 +144,20 @@ class Reason(str, Enum):
     LONG_STAY = "long_stay"            # Other Indoor
 
 
+# --- Routine (app/routine) ---
+class DayType(str, Enum):
+    """Routine is learnt separately for the two kinds of day."""
+
+    WEEKDAY = "weekday"  # Monday-Friday, not a public holiday
+    WEEKEND = "weekend"  # Saturday, Sunday, HK public holidays (config/routine.py)
+
+
+class RoutineStatus(str, Enum):
+    READY = "ready"        # at least one routine item
+    LEARNING = "learning"  # enough recent data, but no routine item yet
+    STALE = "stale"        # too few days of this day type with data in the last week
+
+
 # --- Ingest batches ---
 class BatchStatus(str, Enum):
     PENDING = "pending"
