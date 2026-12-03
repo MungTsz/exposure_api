@@ -1,0 +1,1363 @@
+{
+ "mode": "run",
+ "pid": "test-expo-future",
+ "saved_hk": "20261201163232",
+ "base_hour_hk": "20261201160000",
+ "delta_t_hours": 1.0,
+ "calls": [
+  {
+   "step": "1",
+   "label": "smoke road f24 Outdoor",
+   "rows_sent": [
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ]
+   ],
+   "meta": [
+    {
+     "loc": "road",
+     "time": "f24",
+     "io": "Outdoor"
+    }
+   ],
+   "started_utc": "2026-12-01T08:29:45.707293+00:00",
+   "ok": true,
+   "http": "2xx (raise_for_status passed, `exposure` was a list)",
+   "results_raw": [
+    [
+     "20261202160000",
+     "test-expo-future",
+     10.868010494858027
+    ]
+   ],
+   "values": [
+    10.868010494858027
+   ],
+   "elapsed_s": 42.47
+  },
+  {
+   "step": "3",
+   "label": "time test, all 18 rows",
+   "rows_sent": [
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261201160000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261201220000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261203150000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261204160000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261201160000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261201220000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261203150000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261204160000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261201160000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261201220000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261203150000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261204160000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ]
+   ],
+   "meta": [
+    {
+     "loc": "road",
+     "time": "past",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "road",
+     "time": "now",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "road",
+     "time": "f6",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "road",
+     "time": "f24",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "road",
+     "time": "f47",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "road",
+     "time": "f72",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "park",
+     "time": "past",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "park",
+     "time": "now",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "park",
+     "time": "f6",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "park",
+     "time": "f24",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "park",
+     "time": "f47",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "park",
+     "time": "f72",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "residential",
+     "time": "past",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "residential",
+     "time": "now",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "residential",
+     "time": "f6",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "residential",
+     "time": "f24",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "residential",
+     "time": "f47",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "residential",
+     "time": "f72",
+     "io": "Outdoor"
+    }
+   ],
+   "started_utc": "2026-12-01T08:30:28.182341+00:00",
+   "ok": true,
+   "http": "2xx (raise_for_status passed, `exposure` was a list)",
+   "results_raw": [
+    [
+     "20261130160000",
+     "test-expo-future",
+     10.887038610875607
+    ],
+    [
+     "20261201160000",
+     "test-expo-future",
+     10.357782874256372
+    ],
+    [
+     "20261201220000",
+     "test-expo-future",
+     11.891596280038357
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     10.868010494858027
+    ],
+    [
+     "20261203150000",
+     "test-expo-future",
+     16.376839317381382
+    ],
+    [
+     "20261204160000",
+     "test-expo-future",
+     10.223684150725603
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     9.355750795453787
+    ],
+    [
+     "20261201160000",
+     "test-expo-future",
+     8.460778027772903
+    ],
+    [
+     "20261201220000",
+     "test-expo-future",
+     8.550845302641392
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     7.720180410891771
+    ],
+    [
+     "20261203150000",
+     "test-expo-future",
+     9.494629822671413
+    ],
+    [
+     "20261204160000",
+     "test-expo-future",
+     7.038351409137249
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     9.179613329470158
+    ],
+    [
+     "20261201160000",
+     "test-expo-future",
+     7.792019985616207
+    ],
+    [
+     "20261201220000",
+     "test-expo-future",
+     8.001596912741661
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     6.988889694213867
+    ],
+    [
+     "20261203150000",
+     "test-expo-future",
+     7.588881686329842
+    ],
+    [
+     "20261204160000",
+     "test-expo-future",
+     6.261626530438662
+    ]
+   ],
+   "values": [
+    10.887038610875607,
+    10.357782874256372,
+    11.891596280038357,
+    10.868010494858027,
+    16.376839317381382,
+    10.223684150725603,
+    9.355750795453787,
+    8.460778027772903,
+    8.550845302641392,
+    7.720180410891771,
+    9.494629822671413,
+    7.038351409137249,
+    9.179613329470158,
+    7.792019985616207,
+    8.001596912741661,
+    6.988889694213867,
+    7.588881686329842,
+    6.261626530438662
+   ],
+   "elapsed_s": 34.34
+  },
+  {
+   "step": "4",
+   "label": "io test part 1",
+   "rows_sent": [
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "Home"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "Office"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "School"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "Other Indoor"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "MTR"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "Vehicle"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "Home"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "Office"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "School"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "Other Indoor"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "MTR"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "Vehicle"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "Home"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "Office"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "School"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "Other Indoor"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "MTR"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "Vehicle"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "Home"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "Office"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "School"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "Other Indoor"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "MTR"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "Vehicle"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "Home"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "Office"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "School"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "Other Indoor"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "MTR"
+     },
+     1.0
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "Vehicle"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "Home"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "Office"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "School"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "Other Indoor"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ]
+   ],
+   "meta": [
+    {
+     "loc": "road",
+     "time": "past",
+     "io": "Home"
+    },
+    {
+     "loc": "road",
+     "time": "past",
+     "io": "Office"
+    },
+    {
+     "loc": "road",
+     "time": "past",
+     "io": "School"
+    },
+    {
+     "loc": "road",
+     "time": "past",
+     "io": "Other Indoor"
+    },
+    {
+     "loc": "road",
+     "time": "past",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "road",
+     "time": "past",
+     "io": "MTR"
+    },
+    {
+     "loc": "road",
+     "time": "past",
+     "io": "Vehicle"
+    },
+    {
+     "loc": "road",
+     "time": "f24",
+     "io": "Home"
+    },
+    {
+     "loc": "road",
+     "time": "f24",
+     "io": "Office"
+    },
+    {
+     "loc": "road",
+     "time": "f24",
+     "io": "School"
+    },
+    {
+     "loc": "road",
+     "time": "f24",
+     "io": "Other Indoor"
+    },
+    {
+     "loc": "road",
+     "time": "f24",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "road",
+     "time": "f24",
+     "io": "MTR"
+    },
+    {
+     "loc": "road",
+     "time": "f24",
+     "io": "Vehicle"
+    },
+    {
+     "loc": "park",
+     "time": "past",
+     "io": "Home"
+    },
+    {
+     "loc": "park",
+     "time": "past",
+     "io": "Office"
+    },
+    {
+     "loc": "park",
+     "time": "past",
+     "io": "School"
+    },
+    {
+     "loc": "park",
+     "time": "past",
+     "io": "Other Indoor"
+    },
+    {
+     "loc": "park",
+     "time": "past",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "park",
+     "time": "past",
+     "io": "MTR"
+    },
+    {
+     "loc": "park",
+     "time": "past",
+     "io": "Vehicle"
+    },
+    {
+     "loc": "park",
+     "time": "f24",
+     "io": "Home"
+    },
+    {
+     "loc": "park",
+     "time": "f24",
+     "io": "Office"
+    },
+    {
+     "loc": "park",
+     "time": "f24",
+     "io": "School"
+    },
+    {
+     "loc": "park",
+     "time": "f24",
+     "io": "Other Indoor"
+    },
+    {
+     "loc": "park",
+     "time": "f24",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "park",
+     "time": "f24",
+     "io": "MTR"
+    },
+    {
+     "loc": "park",
+     "time": "f24",
+     "io": "Vehicle"
+    },
+    {
+     "loc": "residential",
+     "time": "past",
+     "io": "Home"
+    },
+    {
+     "loc": "residential",
+     "time": "past",
+     "io": "Office"
+    },
+    {
+     "loc": "residential",
+     "time": "past",
+     "io": "School"
+    },
+    {
+     "loc": "residential",
+     "time": "past",
+     "io": "Other Indoor"
+    },
+    {
+     "loc": "residential",
+     "time": "past",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "residential",
+     "time": "past",
+     "io": "MTR"
+    },
+    {
+     "loc": "residential",
+     "time": "past",
+     "io": "Vehicle"
+    },
+    {
+     "loc": "residential",
+     "time": "f24",
+     "io": "Home"
+    },
+    {
+     "loc": "residential",
+     "time": "f24",
+     "io": "Office"
+    },
+    {
+     "loc": "residential",
+     "time": "f24",
+     "io": "School"
+    },
+    {
+     "loc": "residential",
+     "time": "f24",
+     "io": "Other Indoor"
+    },
+    {
+     "loc": "residential",
+     "time": "f24",
+     "io": "Outdoor"
+    }
+   ],
+   "started_utc": "2026-12-01T08:31:02.528353+00:00",
+   "ok": true,
+   "http": "2xx (raise_for_status passed, `exposure` was a list)",
+   "results_raw": [
+    [
+     "20261130160000",
+     "test-expo-future",
+     8.95590448051691
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     5.239701153441074
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     8.95590448051691
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     7.9805881556446225
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     10.887038610875607
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     7.446070492810287
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     3.3013465926051135
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     8.814535689502954
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     5.289291317392056
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     8.814535689502954
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     7.861765174691026
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     10.868010494858027
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     7.50166681971008
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     3.3008838631212707
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     5.953746938556432
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     5.035396282832938
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     5.953746938556432
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     5.8282453302454815
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     9.355750795453787
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     4.923706477985123
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     2.8408261500298977
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     4.8005089081823815
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     4.218889080855941
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     4.8005089081823815
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     4.702191453902142
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     7.720180410891771
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     4.204734133313005
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     2.353645158559084
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     5.789800193607807
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     4.976491309302859
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     5.789800193607807
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     5.679390681202349
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     9.179613329470158
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     4.858810949179732
+    ],
+    [
+     "20261130160000",
+     "test-expo-future",
+     2.804172684252262
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     4.346640437245369
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     3.8283365475265008
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     4.346640437245369
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     4.263700320177904
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     6.988889694213867
+    ]
+   ],
+   "values": [
+    8.95590448051691,
+    5.239701153441074,
+    8.95590448051691,
+    7.9805881556446225,
+    10.887038610875607,
+    7.446070492810287,
+    3.3013465926051135,
+    8.814535689502954,
+    5.289291317392056,
+    8.814535689502954,
+    7.861765174691026,
+    10.868010494858027,
+    7.50166681971008,
+    3.3008838631212707,
+    5.953746938556432,
+    5.035396282832938,
+    5.953746938556432,
+    5.8282453302454815,
+    9.355750795453787,
+    4.923706477985123,
+    2.8408261500298977,
+    4.8005089081823815,
+    4.218889080855941,
+    4.8005089081823815,
+    4.702191453902142,
+    7.720180410891771,
+    4.204734133313005,
+    2.353645158559084,
+    5.789800193607807,
+    4.976491309302859,
+    5.789800193607807,
+    5.679390681202349,
+    9.179613329470158,
+    4.858810949179732,
+    2.804172684252262,
+    4.346640437245369,
+    3.8283365475265008,
+    4.346640437245369,
+    4.263700320177904,
+    6.988889694213867
+   ],
+   "elapsed_s": 45.95
+  },
+  {
+   "step": "4",
+   "label": "io test part 2",
+   "rows_sent": [
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "MTR"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "Vehicle"
+     },
+     1.0
+    ]
+   ],
+   "meta": [
+    {
+     "loc": "residential",
+     "time": "f24",
+     "io": "MTR"
+    },
+    {
+     "loc": "residential",
+     "time": "f24",
+     "io": "Vehicle"
+    }
+   ],
+   "started_utc": "2026-12-01T08:31:48.479104+00:00",
+   "ok": true,
+   "http": "2xx (raise_for_status passed, `exposure` was a list)",
+   "results_raw": [
+    [
+     "20261202160000",
+     "test-expo-future",
+     3.7923107007799204
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     2.144107037782669
+    ]
+   ],
+   "values": [
+    3.7923107007799204,
+    2.144107037782669
+   ],
+   "elapsed_s": 44.33
+  }
+ ],
+ "step2": "Skipped: the repo has no `get_data` / AQHIBN2024 call (app/clients/praise_client.py only implements expo_calx), and the task forbids a new HTTP client. AQHI and k are therefore not available.",
+ "hours_hk": {
+  "past": "20261130160000",
+  "now": "20261201160000",
+  "f6": "20261201220000",
+  "f24": "20261202160000",
+  "f47": "20261203150000",
+  "f72": "20261204160000"
+ }
+}

@@ -1,0 +1,154 @@
+{
+ "mode": "recheck",
+ "pid": "test-expo-future",
+ "saved_hk": "20261203124521",
+ "base_hour_hk": "20261203120000",
+ "delta_t_hours": 1.0,
+ "calls": [
+  {
+   "step": "5",
+   "label": "recheck f24/f47 of run 20261201163232",
+   "rows_sent": [
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261203150000",
+     "test-expo-future",
+     114.1694,
+     22.3193,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261203150000",
+     "test-expo-future",
+     114.188,
+     22.282,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ],
+    [
+     "20261203150000",
+     "test-expo-future",
+     114.168,
+     22.45,
+     {
+      "IO": "Outdoor"
+     },
+     1.0
+    ]
+   ],
+   "meta": [
+    {
+     "loc": "road",
+     "time": "f24",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "road",
+     "time": "f47",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "park",
+     "time": "f24",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "park",
+     "time": "f47",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "residential",
+     "time": "f24",
+     "io": "Outdoor"
+    },
+    {
+     "loc": "residential",
+     "time": "f47",
+     "io": "Outdoor"
+    }
+   ],
+   "started_utc": "2026-12-03T04:44:56.128797+00:00",
+   "ok": true,
+   "http": "2xx (raise_for_status passed, `exposure` was a list)",
+   "results_raw": [
+    [
+     "20261202160000",
+     "test-expo-future",
+     11.475849285721779
+    ],
+    [
+     "20261203150000",
+     "test-expo-future",
+     8.524322740733624
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     8.001127935945988
+    ],
+    [
+     "20261203150000",
+     "test-expo-future",
+     5.688626289367676
+    ],
+    [
+     "20261202160000",
+     "test-expo-future",
+     7.63985450565815
+    ],
+    [
+     "20261203150000",
+     "test-expo-future",
+     5.916561879217625
+    ]
+   ],
+   "values": [
+    11.475849285721779,
+    8.524322740733624,
+    8.001127935945988,
+    5.688626289367676,
+    7.63985450565815,
+    5.916561879217625
+   ],
+   "elapsed_s": 25.36
+  }
+ ],
+ "step2": "Skipped: the repo has no `get_data` / AQHIBN2024 call (app/clients/praise_client.py only implements expo_calx), and the task forbids a new HTTP client. AQHI and k are therefore not available.",
+ "of_run": "20261201163232",
+ "hours_waited": 44.21
+}
