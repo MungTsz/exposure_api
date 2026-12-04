@@ -68,7 +68,6 @@ PLACES: Dict[str, Place] = {
     "home": Place(114.20571, 22.32147, 30.0, HOME),             # Kowloon Bay, every night stay
     "workplace": Place(114.26364, 22.33754, 140.0, OTHER_INDOOR),  # HKUST, 1009 / 1012 / 1013 daytime
     "dinner": Place(114.20844, 22.31992, 20.0, OTHER_INDOOR),   # restaurant near home, 1009 18:28, 1011 08:27
-    "mall": Place(114.21310, 22.32358, 20.0, OTHER_INDOOR),     # Telford Plaza, 1011 12:48, 1012 21:46
     "studio": Place(114.16606, 22.32324, 30.0, OTHER_INDOOR),   # Prince Edward, 1010 / 1011 afternoons
 }
 
@@ -163,12 +162,6 @@ LEGS: Dict[str, Leg] = {
             ("2026-10-09 19:43:00", OUTDOOR),
         )),),
     ),
-    "home_to_dinner": Leg(
-        "walk home -> dinner",
-        (Window("1009", "2026-10-09 19:43:00", "2026-10-09 19:48:30", (
-            ("2026-10-09 19:43:00", OUTDOOR),
-        ), reverse=True),),
-    ),
     "home_to_studio": Leg(
         "home -> walk -> Kowloon Bay -> MTR -> Prince Edward -> studio",
         (Window("1009", "2026-10-09 22:39:00", "2026-10-09 23:20:30", (
@@ -181,18 +174,6 @@ LEGS: Dict[str, Leg] = {
         (Window("1010", "2026-10-10 23:01:00", "2026-10-10 23:15:30", (
             ("2026-10-10 23:01:00", OUTDOOR), ("2026-10-10 23:06:00", VEHICLE),
         )),),
-    ),
-    "home_to_mall": Leg(
-        "walk home -> Telford Plaza",
-        (Window("1011", "2026-10-11 12:34:00", "2026-10-11 12:48:30", (
-            ("2026-10-11 12:34:00", OUTDOOR),
-        )),),
-    ),
-    "mall_to_home": Leg(
-        "walk Telford Plaza -> home",
-        (Window("1011", "2026-10-11 12:34:00", "2026-10-11 12:48:30", (
-            ("2026-10-11 12:34:00", OUTDOOR),
-        ), reverse=True),),
     ),
 }
 
@@ -216,34 +197,20 @@ TEMPLATES: Dict[str, Tuple[Step, ...]] = {
         Step("dinner", "19:40", "dinner_to_home"),
         Step("home"),
     ),
-    # Home, plus one outing that repeats on both Saturdays (the studio, as
-    # on Sat 1010).
-    "saturday": (
+    # Every weekend day (Saturday, Sunday, public holiday) the same: home,
+    # the studio in the afternoon (as on Sat 1010), home. One template, so
+    # the 4 weekend days of the 14 give a weekend routine (trips included)
+    # and an outlook for a weekend target date.
+    "weekend": (
         Step("home", "13:15", "home_to_studio"),
         Step("studio", "20:45", "studio_to_home"),
         Step("home"),
     ),
-    # Sundays: mostly home, different short outings.
-    "sunday_mall": (
-        Step("home", "11:00", "home_to_mall"),
-        Step("mall", "12:45", "mall_to_home"),
-        Step("home"),
-    ),
-    "sunday_brunch_mall": (
-        Step("home", "10:15", "home_to_dinner"),
-        Step("dinner", "11:20", "dinner_to_home"),
-        Step("home", "16:00", "home_to_mall"),
-        Step("mall", "17:10", "mall_to_home"),
-        Step("home"),
-    ),
 }
 
-# Template of each weekday (Monday = 0). Sundays take SUNDAY_TEMPLATES in
-# turn, one per Sunday in date order.
+# Template of each day type.
 WEEKDAY_TEMPLATE = "weekday"
-SATURDAY_TEMPLATE = "saturday"
-SUNDAY_TEMPLATES = ("sunday_mall", "sunday_brunch_mall")
-# Public holidays (none in range) would use the Sunday templates too.
+WEEKEND_TEMPLATE = "weekend"
 
 
 # --- One-off variants on weekdays ---

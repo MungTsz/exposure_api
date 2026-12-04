@@ -451,9 +451,10 @@ Two read-only endpoints built on the stored rows:
 
 `scripts/synthetic/generate_days.py` writes 14 made-up but realistic days
 (2026-11-20 to 2026-12-03) built from the October sample days: a weekday
-commute home -> HKUST and back with dinner near home, weekends mostly at
-home with a studio afternoon on both Saturdays. Generate them, then upload
-all 14 (in `cmd.exe`; **this makes about 85 real `expo_calx` calls**):
+commute home -> HKUST and back with dinner near home, and on every weekend
+day home, an afternoon at a studio in Prince Edward (MTR there, bus back),
+home. Generate them, then upload all 14 (in `cmd.exe`; **this makes about
+87 real `expo_calx` calls**):
 
 ```bat
 python -m scripts.synthetic.generate_days
@@ -481,12 +482,16 @@ between 07:45 and 08:15 on all 10 weekdays, so it is one trip at a usual
 08:00, even though some departures were in the 07 hour; on 2026-11-25 the
 person walked to the station instead of taking the shuttle bus, along the
 same streets, so it is the same route. The workplace (HKUST) is
-`Other Indoor` because no place label was used. With `day_type=weekend`,
-home is routine all morning and evening, while the studio and the two
-trips around it are **candidates** (`"occurrences": 2, "needed_occurrences": 3`):
-14 days hold only two Saturdays.
+`Other Indoor` because no place label was used. With `day_type=weekend`
+the status is also `ready` (`"observed_days": 4, "days_needed": 4`), with
+25 items: home in the hours 00 to 12 and 21 to 23, the studio in 14 to
+20, and two trips, out at a usual 13:15 and back at 20:42, on all 4
+weekend days. Home in the 13:00 hour is a candidate: on two of the days the
+person left home soon after 13:00, so home held less than 15 minutes of
+that hour.
 
-Then the outlook for tomorrow:
+Then the outlook for tomorrow (or for a given date: `?date=2026-12-05`,
+a Saturday, uses the weekend routine):
 
 ```bat
 curl http://localhost:8000/outlook/synthetic

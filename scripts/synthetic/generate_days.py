@@ -96,16 +96,7 @@ def _dates() -> List[date]:
 
 
 def _template_names(dates: Sequence[date]) -> Dict[date, str]:
-    names, sundays = {}, 0
-    for d in dates:
-        if d.weekday() == 5 and d not in cfg.PUBLIC_HOLIDAYS:
-            names[d] = cfg.SATURDAY_TEMPLATE
-        elif day_type_of(d) == cfg.WEEKEND:
-            names[d] = cfg.SUNDAY_TEMPLATES[sundays % len(cfg.SUNDAY_TEMPLATES)]
-            sundays += 1
-        else:
-            names[d] = cfg.WEEKDAY_TEMPLATE
-    return names
+    return {d: cfg.WEEKEND_TEMPLATE if day_type_of(d) == cfg.WEEKEND else cfg.WEEKDAY_TEMPLATE for d in dates}
 
 
 # --- samples ---------------------------------------------------------------
