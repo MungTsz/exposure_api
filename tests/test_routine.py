@@ -278,6 +278,33 @@ def test_a_gap_point_splits_the_trip_and_is_left_out():
     assert detect_routine(rows, AS_OF, day_type_of(d)).gap_rows_excluded == 3  # 08:20, 09:00, 10:00
 
 
+def test_a_long_mtr_point_is_part_of_one_trip():
+    d = AS_OF - timedelta(days=1)
+    rows = stay(d, "00:00", "08:00", HOME, io_cfg.HOME)
+    rows += trip(d, "08:00", [(HOME, at(800, 0), io_cfg.OUTDOOR, 10)])
+    rows += point_rows(datetime.combine(d, time(8, 10)), 25, at(800, 0), io_cfg.MTR, PointKind.ROUTE)
+    rows += trip(d, "08:35", [(at(5500, 1500), WORK, io_cfg.OUTDOOR, 10)])
+    rows += stay(d, "08:45", "24:00", WORK)
+
+    trips = build_trips(build_points(parse_rows(rows)[0]))
+    assert [(t.departure.time(), t.minutes) for t in trips] == [(time(8, 0), 45)]
+    assert detect_routine(rows, AS_OF, day_type_of(d)).gap_rows_excluded == 0
+
+
+def test_an_mtr_point_over_its_own_cap_is_a_gap():
+    d = AS_OF - timedelta(days=1)
+    rows = stay(d, "00:00", "08:00", HOME, io_cfg.HOME)
+    rows += trip(d, "08:00", [(HOME, at(800, 0), io_cfg.OUTDOOR, 10)])
+    rows += point_rows(datetime.combine(d, time(8, 10)), cfg.MAX_MTR_POINT_MINUTES + 5, at(800, 0), io_cfg.MTR,
+                       PointKind.ROUTE)
+    rows += trip(d, "09:45", [(at(5500, 1500), WORK, io_cfg.OUTDOOR, 10)])
+    rows += stay(d, "09:55", "24:00", WORK)
+
+    trips = build_trips(build_points(parse_rows(rows)[0]))
+    assert [t.departure.time() for t in trips] == [time(8, 0), time(9, 45)]
+    assert detect_routine(rows, AS_OF, day_type_of(d)).gap_rows_excluded == 2  # 08:10, 09:00
+
+
 def test_a_trip_over_the_cap_is_left_out():
     d = AS_OF - timedelta(days=1)
     rows = stay(d, "00:00", "08:00", HOME, io_cfg.HOME)

@@ -12,8 +12,9 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
+from app.config import io_types as io_cfg
 from app.config import routine as cfg
-from app.config.constants import HK_HOUR_FORMAT, HK_TIME_FORMAT, PointKind
+from app.config.constants import HK_HOUR_FORMAT, HK_TIME_FORMAT, IoSource, PointKind
 
 # Rows of one point meet at an hour boundary to within this (start_time_hk
 # has whole seconds).
@@ -29,6 +30,8 @@ class Row:
     end: datetime
     hour: datetime          # hour_start_hk
     io: str
+    io_source: str
+    reason: Optional[str]   # NULL on rows stored before the column existed
     kind: PointKind
     lng: float
     lat: float
@@ -90,8 +93,13 @@ class RowPoint:
 
     @property
     def is_gap(self) -> bool:
-        """A route point holding too long: a GPS gap, not a real place."""
-        return self.kind == PointKind.ROUTE and self.minutes > cfg.MAX_POINT_MINUTES
+        """A route point holding too long: a GPS gap, not a real place. An
+        MTR point (an underground ride, GPS dark by nature) has its own,
+        longer limit."""
+        if self.kind != PointKind.ROUTE:
+            return False
+        limit = cfg.MAX_MTR_POINT_MINUTES if self.io == io_cfg.MTR else cfg.MAX_POINT_MINUTES
+        return self.minutes > limit
 
 
 def parse_rows(records: Iterable[Dict[str, Any]]) -> Tuple[List[Row], int]:
@@ -108,6 +116,8 @@ def parse_rows(records: Iterable[Dict[str, Any]]) -> Tuple[List[Row], int]:
             end=start + timedelta(hours=r["delta_t_hours"]),
             hour=datetime.strptime(r["hour_start_hk"], HK_HOUR_FORMAT),
             io=r["io"],
+            io_source=r.get("io_source") or IoSource.INFERRED.value,
+            reason=r.get("reason"),
             kind=PointKind(r["kind"]),
             lng=r["lng"],
             lat=r["lat"],

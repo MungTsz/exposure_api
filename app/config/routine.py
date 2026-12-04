@@ -72,6 +72,9 @@ ROWS_MARGIN_DAYS = 1
 # there. Stays hold hours by design and are not checked. Two points more
 # than this apart in time (no rows in between) also split a trip.
 MAX_POINT_MINUTES = 15
+# MTR route points have their own limit: underground there is no GPS, so a
+# 25-min ride is one MTR point holding 25 min. Above this it is a gap too.
+MAX_MTR_POINT_MINUTES = 90
 
 # --- Stays (per HK clock hour) ---
 # A stay point at least this long is a place; shorter stays (short stops,

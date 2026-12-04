@@ -32,6 +32,10 @@ serves interactive docs generated from the code:
   - [7. Body too large: 413, nothing stored](#7-body-too-large-413-nothing-stored)
   - [8. A place label: the noon stay becomes Office](#8-a-place-label-the-noon-stay-becomes-office)
 - [Place labels](#place-labels)
+- [Routine and outlook](#routine-and-outlook)
+  - [Try it with the synthetic days](#try-it-with-the-synthetic-days)
+  - [How the routine is learnt](#how-the-routine-is-learnt)
+  - [How the outlook is computed](#how-the-outlook-is-computed)
 - [Endpoint reference](#endpoint-reference)
   - [Upload pings](#upload-pings)
   - [Upload a GPX file](#upload-a-gpx-file)
@@ -40,6 +44,8 @@ serves interactive docs generated from the code:
   - [Delete one day](#delete-one-day)
   - [Create or update a place label](#create-or-update-a-place-label)
   - [Delete a place label](#delete-a-place-label)
+  - [Read the routine](#read-the-routine)
+  - [Read the outlook](#read-the-outlook)
 - [Errors](#errors)
 - [Configuration](#configuration)
 
@@ -428,6 +434,127 @@ there, but those rows are never sent to `expo_calx`.
 No endpoint lists labels: one user's labels (especially Home circles) are
 never returned to anyone else.
 
+## Routine and outlook
+
+Two read-only endpoints built on the stored rows:
+
+- `GET /routine/{pid}` - where the person usually is (a **stay**, per HK
+  clock hour) and which way they usually go (a **trip**, the whole way
+  between two stays, at its usual departure time), learnt from the 28 days
+  before a date, separately for weekdays and weekends.
+- `GET /outlook/{pid}` - for each routine item of tomorrow, the exposure
+  expected from the forecast against the person's **own usual** exposure
+  for that same item: `usual`, `higher` or `much_higher`. The server never
+  applies age or health; the app does.
+
+### Try it with the synthetic days
+
+`scripts/synthetic/generate_days.py` writes 14 made-up but realistic days
+(2026-11-20 to 2026-12-03) built from the October sample days: a weekday
+commute home -> HKUST and back with dinner near home, weekends mostly at
+home with a studio afternoon on both Saturdays. Generate them, then upload
+all 14 (in `cmd.exe`; **this makes about 85 real `expo_calx` calls**):
+
+```bat
+python -m scripts.synthetic.generate_days
+for %f in (data\samples\synthetic\*_synthetic.gpx) do curl -X POST "http://localhost:8000/ingest/gpx?pid=synthetic" -H "Content-Type: application/gpx+xml" --data-binary @%f
+```
+
+Poll the 14 batches until `done`, then ask for the weekday routine as of
+the day after the last file:
+
+```bat
+curl "http://localhost:8000/routine/synthetic?as_of=2026-12-04&day_type=weekday"
+```
+
+The files and the pipeline are deterministic, so this is reproducible:
+`"status": "ready"`, `"progress": {"observed_days": 10, "days_needed": 6}`,
+26 items and 2 candidates. Two of the items (route points shortened):
+
+```json
+{"id": "trip-weekday-0800-334e07aa", "day_type": "weekday", "kind": "route", "io": "Vehicle", "hour_start": "08", "departure": "08:00", "arrival": "08:43", "points": [{"lng": 114.20610708028292, "lat": 22.321919305615108, "io": "Outdoor", "kind": "route", "minutes": 1.0, "share": 0.022058823529411763, "road_name": null, "in_hk": true}, "... 125 points ..."], "road_names": ["WANG CHIN STREET", "...", "UNIVERSITY ROAD"], "occurrences": 10, "needed_occurrences": 4, "observed_days": 10, "frequency": 1.0, "usual_minutes": 43.375}
+{"id": "stay-weekday-10-073053d7", "day_type": "weekday", "kind": "stay", "io": "Other Indoor", "hour_start": "10", "departure": null, "arrival": null, "points": [{"lng": 114.26362963276887, "lat": 22.337514242200786, "io": "Other Indoor", "kind": "stay", "minutes": 60.0, "share": 1.0, "road_name": null, "in_hk": true}], "road_names": [], "occurrences": 10, "needed_occurrences": 4, "observed_days": 10, "frequency": 1.0, "usual_minutes": 60.0}
+```
+
+Why: the morning commute (walk, shuttle bus, MTR, bus, walk) left home
+between 07:45 and 08:15 on all 10 weekdays, so it is one trip at a usual
+08:00, even though some departures were in the 07 hour; on 2026-11-25 the
+person walked to the station instead of taking the shuttle bus, along the
+same streets, so it is the same route. The workplace (HKUST) is
+`Other Indoor` because no place label was used. With `day_type=weekend`,
+home is routine all morning and evening, while the studio and the two
+trips around it are **candidates** (`"occurrences": 2, "needed_occurrences": 3`):
+14 days hold only two Saturdays.
+
+Then the outlook for tomorrow:
+
+```bat
+curl http://localhost:8000/outlook/synthetic
+```
+
+The first answer is `{"status": "computing", ...}`: the server queued a
+background job (one or a few `expo_calx` calls of ~20-30 s each). Ask
+again a minute later for `"status": "ready"`. The data stops on
+2026-12-03, so the outlook is `ready` only up to a week after that; later
+it becomes `stale` (re-run the generator with new dates in
+`scripts/synthetic/config.py` to try it on other days).
+
+### How the routine is learnt
+
+| rule | value |
+|---|---|
+| day types | `weekday` = Monday-Friday that is not an HK public holiday; `weekend` = Saturday, Sunday and HK public holidays (GovHK list, 2026-2027) |
+| days used | the 28 days before `as_of` (`as_of` itself is not used) |
+| a **stay** item | one place in one HK clock hour. Only stays of 20 minutes or more count as places; shorter stops belong to the trip around them. Stays within 150 m are the same place |
+| a stay occurs | its rows in that hour add up to 15 minutes or more |
+| a **trip** item | the whole way between two places, including short stops and MTR interchanges; every point keeps its own `io`. Trips are the same if both routes match (80% of each one's points within 100 m of the other's line) and they leave within 45 minutes of the usual (median) departure |
+| unobserved | an hour (stay) or departure window (trip) with no rows at all is left out: no data never counts against an item |
+| GPS gaps | a route point holding more than 15 minutes (90 for an MTR point: underground has no GPS) is a gap: it is left out and splits the trip; so does a gap of over 15 minutes between two points. A trip over 180 minutes is left out. Rows stored before `kind` existed are skipped. `excluded` counts all of these |
+| routine | the hour / window was observed on at least 6 weekdays (4 weekend days), the item occurred at least 4 (3) times, and on at least 60% of the observed days |
+| candidate | observed often enough but failed only on occurrences or frequency, seen at least twice. Shows what is not routine yet and why; never used by the outlook |
+
+`status`:
+
+| status | when |
+|---|---|
+| `ready` | at least one routine item |
+| `learning` | not stale, but no routine item yet; `progress` shows observed days / days needed |
+| `stale` | fewer than 2 days of this day type had data in the 7 days before `as_of`. A week holds only two weekend days, so someone with data on Saturdays only is `stale` for weekends (items are still returned) |
+
+Known limitation: after a job change the old workplace stays routine for a
+few weeks (28-day frequency), and the new one shows as a candidate first.
+
+### How the outlook is computed
+
+Each routine item of the **target date's** day type is replayed on the
+target date (Friday evening asking for Saturday uses the weekend routine,
+learnt up to today):
+
+- a stay: its median point, for its usual minutes in that hour;
+- a trip: the points of its most recent occurrence, from the usual
+  departure, each point keeping its share of the usual duration.
+
+These become `expo_calx` rows exactly like an upload's, are scored, and
+summed per item (a stay per hour, a trip as a whole). `usual` is the
+p25 / p50 / p75 of the same item's past occurrences (stay: its exposure in
+that hour; trip: the whole trip), using only rows older than 24 hours
+(`expo_calx` still revises newer ones). An item is never compared with
+another place: `expo_calx`'s io factor differs by place.
+
+| level | when |
+|---|---|
+| `usual` | expected <= p75 |
+| `higher` | expected > p75 |
+| `much_higher` | expected > p75 x 1.5 |
+| `unavailable` | see `unavailable_reason`: `too_far` (starts more than 36 h ahead), `past`, `no_usual` (no settled past occurrence with values), `outside_hk`, `failed` (`expo_calx` returned `-9` for one of its rows) |
+
+Why 36 h: `expo_calx` scores future times from the forecast, but our tests
+found values 47 h ahead off by 22-48%; and beyond the 48 h forecast it
+still returns ordinary numbers, so the server never sends a time more than
+48 h ahead. Home and School came back with identical values in our tests,
+so don't read a difference between them into the outlook. The values are
+`expo_calx` exposure values (`unit_note`); there is no published unit.
+
 ## Endpoint reference
 
 ### Upload pings
@@ -641,6 +768,89 @@ Responses (body = the label as stored, `updated_at` in UTC):
 | `403` `{"detail": "label_id belongs to another contributor_id"}` | the label belongs to someone else; nothing changes |
 | `422` | `contributor_id` missing |
 
+### Read the routine
+
+`GET /routine/{pid}?as_of=YYYY-MM-DD&day_type=weekday|weekend` - the
+person's usual stays and trips; see [How the routine is learnt](#how-the-routine-is-learnt).
+
+| query | default | notes |
+|---|---|---|
+| `as_of` | today (HK) | the 28 days before it are used |
+| `day_type` | the day type of `as_of` | `weekday` or `weekend` |
+
+`200` response (an unknown `pid` is `stale` with no items):
+
+| field | type | notes |
+|---|---|---|
+| `pid`, `as_of`, `day_type` | | as asked |
+| `status` | string | `ready` \| `learning` \| `stale` |
+| `lookback_first` / `lookback_last` | date | the days used |
+| `progress` | object | `observed_days` (days of this type with data) / `days_needed` |
+| `items` | array | routine items, by time of day |
+| `candidates` | array | same fields; failed only on occurrences or frequency |
+| `excluded` | object | `rows_without_kind`, `gap_rows`, `trips_too_long` |
+
+Item fields:
+
+| field | type | notes |
+|---|---|---|
+| `id` | string | stable while the data does not change, e.g. `stay-weekday-10-073053d7`, `trip-weekday-0800-334e07aa` |
+| `kind` | string | `stay` or `route` (a trip) |
+| `io` | string | stay: its usual io; trip: the io holding most of its time (each point has its own) |
+| `hour_start` | string `HH` | stay: its hour; trip: the hour of its usual departure |
+| `departure` / `arrival` | string `HH:MM` or `null` | trips only: usual (median) departure, and departure + usual duration |
+| `points` | array | stay: one median point; trip: the points of its latest occurrence, each with `lng`, `lat`, `io`, `kind`, `minutes`, `share` (of the trip's time), `road_name`, `in_hk` |
+| `road_names` | array of strings | stay: the named road within 100 m; trip: the roads of its Vehicle points |
+| `occurrences` / `needed_occurrences` | int | days it happened / days needed |
+| `observed_days` | int | days with data in that hour / departure window |
+| `frequency` | number | `occurrences / observed_days` |
+| `usual_minutes` | number | median minutes (stay: in that hour; trip: door to door) |
+
+| status | when |
+|---|---|
+| `422` | `as_of` not a valid date, or `day_type` not `weekday` / `weekend` |
+
+### Read the outlook
+
+`GET /outlook/{pid}?date=YYYY-MM-DD` - expected exposure per routine item
+on that HK day; see [How the outlook is computed](#how-the-outlook-is-computed).
+`date` defaults to tomorrow (HK) and may be today up to 2 days ahead.
+
+The result is cached per `pid` and date for 3 hours. Without a recent
+result the server starts a background job and answers
+`{"status": "computing", ...}` at once; ask again after a minute. A failed
+job is returned as `error` for 10 minutes, then retried.
+
+`200` response:
+
+| field | type | notes |
+|---|---|---|
+| `pid`, `date` | | `date` is the target day |
+| `day_type` | string | of the target day |
+| `status` | string | `ready` \| `computing` \| `learning` \| `stale` \| `error` (`learning` / `stale`: the routine is not usable yet, no `expo_calx` call made) |
+| `as_of` | date or `null` | the day the routine was learnt up to (the day the job ran) |
+| `computed_at` | string or `null` | ISO 8601 UTC |
+| `unit_note` | string | `"expo_calx exposure value"` |
+| `items` | array | the routine item fields above, plus the fields below |
+| `summary` | object or `null` | `counts`: items per level (all four levels listed); `highest`: the highest of `usual` / `higher` / `much_higher`, `null` if none computed |
+| `error_detail` | string or `null` | only for `error` |
+
+Extra item fields:
+
+| field | type | notes |
+|---|---|---|
+| `hour` | string `HH` or `null` | stays: the hour on the target day (trips use `departure` / `arrival`) |
+| `lead_hours` | number | hours from the job's run to the stay's hour / the trip's departure |
+| `usual` | object | `occurrences`, `p25`, `p50`, `p75` (`null` without settled occurrences) |
+| `expected` | number or `null` | `null` when `unavailable` |
+| `level` | string | `usual` \| `higher` \| `much_higher` \| `unavailable` |
+| `unavailable_reason` | string or `null` | `too_far` \| `past` \| `no_usual` \| `outside_hk` \| `failed` |
+| `unit_note` | string | as above |
+
+| status | when |
+|---|---|
+| `422` | `date` invalid, before today or more than 2 days ahead (HK) |
+
 ## Errors
 
 Every error body is JSON with a `detail` field.
@@ -658,6 +868,9 @@ Every error body is JSON with a `detail` field.
 | `403` | `PUT`, `DELETE /place-labels/{label_id}` | the label belongs to another `contributor_id` | don't retry; use a new `label_id` for a new label |
 | `404` | `DELETE /place-labels/{label_id}` | no such label | treat as already deleted |
 | `422` | `PUT /place-labels/{label_id}` | invalid field (see the endpoint) | fix the request body |
+| `422` | `GET /routine/{pid}` | `as_of` or `day_type` invalid | send `YYYY-MM-DD` and `weekday` / `weekend` |
+| `422` | `GET /outlook/{pid}` | `date` invalid or out of range | today up to 2 days ahead (HK) |
+| `status: "error"` | `GET /outlook/{pid}` | the outlook job failed; see `error_detail` | ask again after 10 minutes |
 | `status: "error"` | `GET /ingest/{batch_id}` | the background job failed; see `error_detail` | upload the batch again later |
 
 ## Configuration

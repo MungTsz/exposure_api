@@ -28,6 +28,7 @@ from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 from app.config import routine as cfg
 from app.config.constants import DayType, PointKind, RoutineStatus
 from app.pipeline.geo import distance_m
+from app.pipeline.region import is_in_hk
 from app.pipeline.roads import RoadIndex
 from app.routine.day_types import day_type_of
 from app.routine.rows import Row, RowPoint, build_points, parse_rows
@@ -58,6 +59,10 @@ class ItemPoint:
     minutes: float
     share: float
     road_name: Optional[str] = None
+    in_hk: bool = True
+    # From the stored row the point stands for (to rebuild a pipeline Point).
+    io_source: Optional[str] = None
+    reason: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -198,13 +203,18 @@ def _stay_items(
             usual_minutes = statistics.median(o.minutes for o in history)
             where = _median_point(row for o in history for row in o.rows)
             io = _usual_io({d: io_minutes[(d, hour)].most_common(1)[0][0] for d in days})
+            latest = history[-1]
+            source = max((r for r in latest.rows if r.io == io), key=lambda r: r.minutes, default=latest.rows[0])
             road = roads.nearest([where])[0] if roads is not None else None
             road_names = (road.name,) if road and road.name and road.distance_m <= cfg.PLACE_TEXT_ROAD_MAX_M else ()
             item = RoutineItem(
                 id=f"stay-{day_type.value}-{hour:02d}-"
                    f"{_stable_id(round(centre.lng, ID_ROUND_DECIMALS), round(centre.lat, ID_ROUND_DECIMALS))}",
                 day_type=day_type, kind=PointKind.STAY, io=io, hour_start=hour, departure=None, arrival=None,
-                points=(ItemPoint(where.lng, where.lat, io, PointKind.STAY, usual_minutes, 1.0),),
+                points=(ItemPoint(
+                    where.lng, where.lat, io, PointKind.STAY, usual_minutes, 1.0, None,
+                    is_in_hk(where.lng, where.lat), source.io_source, source.reason,
+                ),),
                 road_names=road_names, occurrences=len(days), observed_days=observed,
                 frequency=len(days) / observed, usual_minutes=usual_minutes,
                 needed_occurrences=judge.min_occurrences, history=history,
@@ -274,7 +284,8 @@ def _trip_items(
             day_type=day_type, kind=PointKind.ROUTE, io=io_minutes.most_common(1)[0][0],
             hour_start=departure.hour, departure=departure, arrival=_clock(usual_departure + usual_minutes),
             points=tuple(
-                ItemPoint(p.lng, p.lat, p.io, p.kind, p.minutes, p.minutes / latest.minutes, p.road_name)
+                ItemPoint(p.lng, p.lat, p.io, p.kind, p.minutes, p.minutes / latest.minutes, p.road_name,
+                          p.first.in_hk, p.first.io_source, p.first.reason)
                 for p in latest.points
             ),
             road_names=road_names, occurrences=len(occurred), observed_days=observed,

@@ -64,6 +64,19 @@ CREATE TABLE IF NOT EXISTS place_labels (
     updated_at TEXT NOT NULL,      -- client's updated_at, as UTC ISO 8601
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
+
+-- GET /outlook/{{pid}}: one result per pid and target day, computed in the
+-- background (expo_calx takes 20-30 s per call).
+CREATE TABLE IF NOT EXISTS outlook_cache (
+    pid TEXT NOT NULL,
+    target_date TEXT NOT NULL,     -- 'YYYY-MM-DD', HK local
+    status TEXT NOT NULL,          -- see constants.OutlookStatus
+    result_json TEXT,              -- the GET /outlook response body once computed
+    error_detail TEXT,
+    started_at TEXT NOT NULL,      -- UTC ISO 8601, when the job was started
+    computed_at TEXT,              -- UTC ISO 8601, when it finished
+    PRIMARY KEY (pid, target_date)
+);
 """
 
 # Columns added after a table was first created. CREATE TABLE IF NOT EXISTS

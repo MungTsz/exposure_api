@@ -6,8 +6,10 @@ from typing import Any, Dict, List, Literal, Optional
 from pydantic import AwareDatetime, BaseModel, Field
 
 from app.config.constants import (
-    PLACE_LABEL_ID_MAX_LENGTH, PLACE_LABEL_MAX_RADIUS_M, PLACE_LABEL_MIN_RADIUS_M, DayType, PointKind, RoutineStatus,
+    OUTLOOK_UNIT_NOTE, PLACE_LABEL_ID_MAX_LENGTH, PLACE_LABEL_MAX_RADIUS_M, PLACE_LABEL_MIN_RADIUS_M, DayType,
+    OutlookLevel, OutlookStatus, PointKind, RoutineStatus, UnavailableReason,
 )
+from app.outlook.compute import Entry
 from app.config.io_types import PLACE_LABEL_CATEGORIES
 from app.routine.detect import RoutineItem, RoutineResult
 
@@ -95,6 +97,7 @@ class RoutinePoint(BaseModel):
     minutes: float          # stay: usual minutes in the hour; trip: this point's minutes on the latest trip
     share: float            # share of the item's time (1 for a stay)
     road_name: Optional[str] = None
+    in_hk: bool             # false: outside Hong Kong, expo_calx cannot score it
 
 
 class RoutineItemOut(BaseModel):
@@ -120,7 +123,11 @@ class RoutineItemOut(BaseModel):
             hour_start=f"{item.hour_start:02d}",
             departure=item.departure.strftime(CLOCK_FORMAT) if item.departure else None,
             arrival=item.arrival.strftime(CLOCK_FORMAT) if item.arrival else None,
-            points=[RoutinePoint(**vars(p)) for p in item.points],
+            points=[
+                RoutinePoint(lng=p.lng, lat=p.lat, io=p.io, kind=p.kind, minutes=p.minutes, share=p.share,
+                             road_name=p.road_name, in_hk=p.in_hk)
+                for p in item.points
+            ],
             road_names=list(item.road_names), occurrences=item.occurrences,
             needed_occurrences=item.needed_occurrences, observed_days=item.observed_days,
             frequency=item.frequency, usual_minutes=item.usual_minutes,
@@ -163,3 +170,49 @@ class RoutineOut(BaseModel):
                 trips_too_long=r.trips_too_long,
             ),
         )
+
+
+class OutlookUsual(BaseModel):
+    occurrences: int              # settled past occurrences with exposure values
+    p25: Optional[float] = None
+    p50: Optional[float] = None
+    p75: Optional[float] = None
+
+
+class OutlookItemOut(RoutineItemOut):
+    hour: Optional[str] = None    # stays: "HH" on the target date (trips: departure / arrival)
+    lead_hours: float             # from when the outlook was computed to the stay's hour / the trip's departure
+    usual: OutlookUsual           # stay: its exposure in that hour; trip: the whole trip
+    expected: Optional[float] = None
+    level: OutlookLevel
+    unavailable_reason: Optional[UnavailableReason] = None
+    unit_note: str = OUTLOOK_UNIT_NOTE
+
+    @classmethod
+    def of_entry(cls, e: Entry) -> "OutlookItemOut":
+        base = RoutineItemOut.of(e.item).model_dump()
+        return cls(
+            **base,
+            hour=f"{e.item.hour_start:02d}" if e.item.kind == PointKind.STAY else None,
+            lead_hours=e.lead_hours,
+            usual=OutlookUsual(occurrences=e.usual.occurrences, p25=e.usual.p25, p50=e.usual.p50, p75=e.usual.p75),
+            expected=e.expected, level=e.level, unavailable_reason=e.reason,
+        )
+
+
+class OutlookSummary(BaseModel):
+    counts: Dict[OutlookLevel, int]          # items per level, every level listed
+    highest: Optional[OutlookLevel] = None   # highest of usual / higher / much_higher; null if none computed
+
+
+class OutlookOut(BaseModel):
+    pid: str
+    date: date                                 # HK target day
+    day_type: DayType                          # of the target day (Friday asking for Saturday: weekend)
+    status: OutlookStatus
+    as_of: Optional[date] = None               # HK day the routine was learnt up to (the day the job ran)
+    computed_at: Optional[datetime] = None     # UTC
+    unit_note: str = OUTLOOK_UNIT_NOTE
+    items: List[OutlookItemOut] = []
+    summary: Optional[OutlookSummary] = None
+    error_detail: Optional[str] = None

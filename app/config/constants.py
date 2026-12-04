@@ -158,6 +158,42 @@ class RoutineStatus(str, Enum):
     STALE = "stale"        # too few days of this day type with data in the last week
 
 
+# --- Outlook (app/outlook) ---
+class OutlookStatus(str, Enum):
+    READY = "ready"          # computed; see each item's level
+    COMPUTING = "computing"  # a background job is running; ask again later
+    LEARNING = "learning"    # the routine of that day type is not known yet (no expo_calx call made)
+    STALE = "stale"          # too little recent data of that day type (no expo_calx call made)
+    ERROR = "error"          # the job failed (e.g. expo_calx call failed); see error_detail
+
+
+class OutlookLevel(str, Enum):
+    """Expected exposure of one item against its own usual (p75)."""
+
+    USUAL = "usual"
+    HIGHER = "higher"
+    MUCH_HIGHER = "much_higher"
+    UNAVAILABLE = "unavailable"
+
+
+# Order of the available levels, lowest first (the day summary's highest level).
+OUTLOOK_LEVEL_ORDER = (OutlookLevel.USUAL, OutlookLevel.HIGHER, OutlookLevel.MUCH_HIGHER)
+
+
+class UnavailableReason(str, Enum):
+    """Why an item has level `unavailable`."""
+
+    TOO_FAR = "too_far"        # starts more than outlook_max_lead_hours ahead
+    PAST = "past"              # starts before the job ran
+    NO_USUAL = "no_usual"      # no settled past occurrence with exposure values
+    OUTSIDE_HK = "outside_hk"  # a point outside Hong Kong: expo_calx cannot score it
+    FAILED = "failed"          # expo_calx returned -9 for one of its rows
+
+
+# Unit of `usual` and `expected` in GET /outlook (expo_calx has no published unit).
+OUTLOOK_UNIT_NOTE = "expo_calx exposure value"
+
+
 # --- Ingest batches ---
 class BatchStatus(str, Enum):
     PENDING = "pending"
